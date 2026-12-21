@@ -4,7 +4,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
     <title type="text">iKuriko&#39;s Tech Blog</title>
     <subtitle type="html">分享Linux运维、网络架构与VPN实战中的思考与笔记</subtitle>
-    <updated>2026-12-21T11:11:41&#43;08:00</updated>
+    <updated>2026-12-21T11:55:09&#43;08:00</updated>
     <id>https://ikuriko.github.io/</id>
     <link rel="alternate" type="text/html" href="https://ikuriko.github.io/" />
     <link rel="self" type="application/atom&#43;xml" href="https://ikuriko.github.io/atom.xml" />
@@ -16,6 +16,37 @@
             </author>
     <rights>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</rights>
     <generator uri="https://gohugo.io/" version="0.120.1">Hugo</generator>
+        <entry>
+            <title type="text">Linux Buffer/Cache 与 drop_caches 清理</title>
+            <link rel="alternate" type="text/html" href="https://ikuriko.github.io/posts/linux_drop_caches/" />
+            <id>https://ikuriko.github.io/posts/linux_drop_caches/</id>
+            <updated>2026-12-21T11:55:04&#43;08:00</updated>
+            <published>2026-12-21T11:42:41&#43;08:00</published>
+            <author>
+                    <name>ikuriko</name>
+                    <uri>https://ikuriko.github.io</uri>
+                    <email>ikuriko@qq.com</email>
+                    </author>
+            <rights>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</rights><summary type="html">理解 Linux free 输出中的 Buffers、Page Cache、Slab 与 buff/cache，并在测试或排障时正确使用 drop_caches</summary>
+            
+            
+            
+            
+            
+                
+                    
+                        
+                            
+                            
+                            
+                                <category scheme="https://ikuriko.github.io/tags/linuxops/" term="LinuxOps" label="LinuxOps" />
+                            
+                        
+                    
+                
+            
+        </entry>
+    
         <entry>
             <title type="text">Rocky Linux 8.10 打包 OpenvSwitch</title>
             <link rel="alternate" type="text/html" href="https://ikuriko.github.io/posts/rocky8_pkt_for_ovs/" />
