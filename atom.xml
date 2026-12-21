@@ -4,7 +4,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
     <title type="text">iKuriko&#39;s Tech Blog</title>
     <subtitle type="html">分享Linux运维、网络架构与VPN实战中的思考与笔记</subtitle>
-    <updated>2026-12-21T09:44:32&#43;08:00</updated>
+    <updated>2026-12-21T09:54:37&#43;08:00</updated>
     <id>https://ikuriko.github.io/</id>
     <link rel="alternate" type="text/html" href="https://ikuriko.github.io/" />
     <link rel="self" type="application/atom&#43;xml" href="https://ikuriko.github.io/atom.xml" />
@@ -429,7 +429,7 @@
             <title type="text">StrongSwan IPsec VPN 搭建</title>
             <link rel="alternate" type="text/html" href="https://ikuriko.github.io/posts/strongswan/" />
             <id>https://ikuriko.github.io/posts/strongswan/</id>
-            <updated>2026-12-18T14:59:07&#43;08:00</updated>
+            <updated>2026-12-21T09:54:35&#43;08:00</updated>
             <published>2024-12-20T17:51:41&#43;08:00</published>
             <author>
                     <name>ikuriko</name>
@@ -894,7 +894,7 @@
             <title type="text">网络命名空间 (Netns) 配置</title>
             <link rel="alternate" type="text/html" href="https://ikuriko.github.io/posts/namespace/" />
             <id>https://ikuriko.github.io/posts/namespace/</id>
-            <updated>2026-12-18T15:06:26&#43;08:00</updated>
+            <updated>2026-12-21T09:54:35&#43;08:00</updated>
             <published>2022-02-22T14:50:30&#43;08:00</published>
             <author>
                     <name>ikuriko</name>
