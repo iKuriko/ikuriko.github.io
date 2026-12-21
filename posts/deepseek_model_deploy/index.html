@@ -54,13 +54,13 @@
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "datePublished": "2026-04-10T16:57:02+08:00",
-        "dateModified": "2026-07-15T11:13:19+08:00",
+        "dateModified": "2026-12-21T09:44:30+08:00",
         "url": "https://ikuriko.github.io/posts/deepseek_model_deploy/",
         "headline": "DeepSeek 本地大模型部署",
         "description": "在 GB200 服务器上拉起 deepseek 大模型",
         "inLanguage" : "zh-CN",
         "articleSection": "posts",
-        "wordCount":  197 ,
+        "wordCount":  807 ,
         "image": "https://ikuriko.github.io/icons/apple-touch-icon.png",
         "author": {
             "@type": "Person",
@@ -102,7 +102,7 @@
 <meta property="og:locale" content="zh" /><meta property="og:image" content="https://ikuriko.github.io/icons/apple-touch-icon.png" />
     <meta property="og:type" content="article" />
     <meta property="article:published_time" content="2026-04-10T16:57:02&#43;08:00" />
-    <meta property="article:modified_time" content="2026-07-15T11:13:19&#43;08:00" />
+    <meta property="article:modified_time" content="2026-12-21T09:44:30&#43;08:00" />
     
     <meta property="article:section" content="posts" />
 
@@ -245,28 +245,62 @@
 
             
 
-            <nav class="contents"></nav><div class="post-body e-content">
-                <p>安装虚拟环境以下载大模型镜像</p>
+            <nav class="contents">
+  <h2 id="contents" class="contents-title">目录</h2><ol class="toc">
+    <li><a id="contents:前置条件" href="#前置条件">前置条件</a></li>
+    <li><a id="contents:一准备-python-环境并下载模型" href="#一准备-python-环境并下载模型">一、准备 Python 环境并下载模型</a></li>
+    <li><a id="contents:二配置-gpu-容器运行时" href="#二配置-gpu-容器运行时">二、配置 GPU 容器运行时</a></li>
+    <li><a id="contents:三拉起模型服务" href="#三拉起模型服务">三、拉起模型服务</a></li>
+    <li><a id="contents:四调用测试" href="#四调用测试">四、调用测试</a></li>
+    <li><a id="contents:五服务管理与常见问题" href="#五服务管理与常见问题">五、服务管理与常见问题</a></li>
+  </ol>
+</nav><div class="post-body e-content">
+                <h1 id="实战在-gb200-上用-vllm-部署-deepseek-r1-0528"><a href="#实战在-gb200-上用-vllm-部署-deepseek-r1-0528" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:实战在-gb200-上用-vllm-部署-deepseek-r1-0528" class="headings">实战：在 GB200 上用 vLLM 部署 DeepSeek-R1-0528</a></h1>
+<blockquote>
+<p><strong>环境元数据</strong></p>
+<ul>
+<li><strong>硬件</strong>：GB200 服务器，4 张 GPU 张量并行（<code>--tensor-parallel-size 4</code>）</li>
+<li><strong>模型</strong>：DeepSeek-R1-0528（BF16 权重）</li>
+<li><strong>推理框架</strong>：vLLM（<code>vllm/vllm-openai</code> 镜像）</li>
+<li><strong>服务接口</strong>：OpenAI 兼容接口，端口 8000</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="前置条件"><a href="#前置条件" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:前置条件" class="headings">前置条件</a></h2>
+<ul>
+<li>已安装 NVIDIA 驱动，<code>nvidia-smi</code> 能正常看到 GPU；</li>
+<li>已安装 Docker，且能拉取 <code>vllm/vllm-openai</code> 镜像；</li>
+<li>模型权重体积较大，确认 <code>/root</code> 所在分区有足够磁盘空间；</li>
+<li>以下命令以 root 用户执行，模型路径请按实际目录调整。</li>
+</ul>
+<hr>
+<h2 id="一准备-python-环境并下载模型"><a href="#一准备-python-环境并下载模型" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:一准备-python-环境并下载模型" class="headings">一、准备 Python 环境并下载模型</a></h2>
+<p>安装 Python 3.10 与虚拟环境，用于运行 Hugging Face 下载工具：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">apt update
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">apt install -y software-properties-common
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">add-apt-repository ppa:deadsnakes/ppa
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">apt install -y python3.10 python3.10-venv python3.10-dev python3.10-distutils
-</span></span></code></pre></div><p>下载 <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/tree/main" target="_blank" rel="noopener">Deepseek大模型</a> 到本地</p>
+</span></span><span class="line"><span class="cl">apt install -y software-properties-common
+</span></span><span class="line"><span class="cl">add-apt-repository ppa:deadsnakes/ppa
+</span></span><span class="line"><span class="cl">apt install -y python3.10 python3.10-venv python3.10-dev python3.10-distutils
+</span></span></code></pre></div><p>创建虚拟环境并安装下载工具：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">python3.10 -m venv deepseek-env-py310
 </span></span><span class="line"><span class="cl"><span class="nb">source</span> deepseek-env-py310/bin/activate
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">pip install huggingface_hub
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">hf download deepseek-ai/DeepSeek-R1-0528 --local-dir ./deepseek-r1-0528
-</span></span></code></pre></div><p>安装依赖以支持拉起GPU容器</p>
+</span></span><span class="line"><span class="cl">pip install huggingface_hub
+</span></span></code></pre></div><p>下载 <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/tree/main" target="_blank" rel="noopener">DeepSeek-R1-0528</a> 到本地目录：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">hf download deepseek-ai/DeepSeek-R1-0528 --local-dir ./deepseek-r1-0528
+</span></span></code></pre></div><hr>
+<h2 id="二配置-gpu-容器运行时"><a href="#二配置-gpu-容器运行时" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:二配置-gpu-容器运行时" class="headings">二、配置 GPU 容器运行时</a></h2>
+<p>安装 NVIDIA Container Toolkit，让容器能访问宿主机 GPU：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">apt-get install -y nvidia-container-toolkit
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">nvidia-ctk runtime configure --runtime<span class="o">=</span>docker
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">systemctl restart docker
-</span></span></code></pre></div><p>拉起大模型</p>
+</span></span><span class="line"><span class="cl">nvidia-ctk runtime configure --runtime<span class="o">=</span>docker
+</span></span><span class="line"><span class="cl">systemctl restart docker
+</span></span></code></pre></div><hr>
+<h2 id="三拉起模型服务"><a href="#三拉起模型服务" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:三拉起模型服务" class="headings">三、拉起模型服务</a></h2>
+<p>用 vLLM 启动 OpenAI 兼容接口：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">docker run -itd <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --name vllm-gb200 <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --gpus all <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --ipc<span class="o">=</span>host <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --network host <span class="se">\
-</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -v /root/deepseek-r1-0528:/model/deepseek-r1-0528  <span class="se">\
+</span></span></span><span class="line"><span class="cl"><span class="se"></span>  -v /root/deepseek-r1-0528:/models/deepseek-r1-0528  <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  vllm/vllm-openai:latest <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --model /models/deepseek-r1-0528 <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --trust-remote-code <span class="se">\
@@ -277,20 +311,46 @@
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --max-model-len <span class="m">32768</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --max-num-seqs <span class="m">128</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  --enforce-eager --enable-auto-tool-choice  --tool-call-parser hermes
-</span></span></code></pre></div><p>查看拉起进度</p>
+</span></span></code></pre></div><p>主要参数说明：</p>
+<ul>
+<li><code>--tensor-parallel-size 4</code>：4 卡张量并行，需与可见 GPU 数量匹配；</li>
+<li><code>--dtype bfloat16</code>：权重精度，<code>--kv-cache-dtype fp8</code> 用于降低 KV 缓存显存占用；</li>
+<li><code>--gpu-memory-utilization 0.95</code>：显存使用比例，显存紧张时可调低；</li>
+<li><code>--max-model-len 32768</code>：最大上下文长度。</li>
+</ul>
+<p>查看加载进度，出现服务监听地址或接口可访问即表示启动完成：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">docker logs -f vllm-gb200
-</span></span></code></pre></div><p>调用测试</p>
+</span></span></code></pre></div><hr>
+<h2 id="四调用测试"><a href="#四调用测试" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:四调用测试" class="headings">四、调用测试</a></h2>
+<p>服务就绪后，用 OpenAI 兼容接口发起请求：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">curl http://localhost:8000/v1/chat/completions <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  -H <span class="s2">&#34;Content-Type: application/json&#34;</span> <span class="se">\
 </span></span></span><span class="line"><span class="cl"><span class="se"></span>  -d <span class="s1">&#39;{
-</span></span></span><span class="line"><span class="cl"><span class="s1">    &#34;model&#34;: &#34;/models/DeepSeek-R1-Distill-Llama-70B&#34;,
+</span></span></span><span class="line"><span class="cl"><span class="s1">    &#34;model&#34;: &#34;/models/deepseek-r1-0528&#34;,
 </span></span></span><span class="line"><span class="cl"><span class="s1">    &#34;messages&#34;: [
 </span></span></span><span class="line"><span class="cl"><span class="s1">      {&#34;role&#34;: &#34;user&#34;, &#34;content&#34;: &#34;介绍一下量子计算的基本原理。&#34;}
 </span></span></span><span class="line"><span class="cl"><span class="s1">    ],
 </span></span></span><span class="line"><span class="cl"><span class="s1">    &#34;max_tokens&#34;: 100,
 </span></span></span><span class="line"><span class="cl"><span class="s1">    &#34;temperature&#34;: 0.7
 </span></span></span><span class="line"><span class="cl"><span class="s1">  }&#39;</span>
-</span></span></code></pre></div>
+</span></span></code></pre></div><blockquote>
+<p><strong>说明</strong>：<code>model</code> 字段需与启动时的 <code>--model</code> 参数保持一致，否则接口会报模型不存在。</p>
+</blockquote>
+<hr>
+<h2 id="五服务管理与常见问题"><a href="#五服务管理与常见问题" class="anchor-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="icon anchor-icon"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></a><a href="#contents:五服务管理与常见问题" class="headings">五、服务管理与常见问题</a></h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="c1"># 查看容器状态</span>
+</span></span><span class="line"><span class="cl">docker ps -f <span class="nv">name</span><span class="o">=</span>vllm-gb200
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># 停止并删除容器</span>
+</span></span><span class="line"><span class="cl">docker stop vllm-gb200
+</span></span><span class="line"><span class="cl">docker rm vllm-gb200
+</span></span></code></pre></div><p>启动失败时可按以下顺序排查：</p>
+<ul>
+<li><strong>显存不足（OOM）</strong>：调低 <code>--gpu-memory-utilization</code> 或减小 <code>--max-model-len</code>；</li>
+<li><strong>模型路径错误</strong>：确认 <code>--model</code> 指向容器内实际挂载路径，且权重文件完整；</li>
+<li><strong>张量并行数不匹配</strong>：确认 <code>--tensor-parallel-size</code> 不超过可见 GPU 数量。</li>
+</ul>
+
             </div>
 
             
@@ -302,9 +362,9 @@
 
         
     <div class="updated-badge-container">
-        <span title="Updated @ 2026-07-15 11:13:19 CST" style="cursor:help">
+        <span title="Updated @ 2026-12-21 09:44:30 CST" style="cursor:help">
 
-<svg xmlns="http://www.w3.org/2000/svg" width="130" height="20" class="updated-badge"><linearGradient id="b" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="a"><rect width="130" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#a)"><path class="updated-badge-left" d="M0 0h55v20H0z"/><path class="updated-badge-right" d="M55 0h75v20H55z"/><path fill="url(#b)" d="M0 0h130v20H0z"/></g><g fill="#fff" text-anchor="middle" font-size="110"><text x="285" y="150" fill="#010101" fill-opacity=".3" textLength="450" transform="scale(.1)">updated</text><text x="285" y="140" textLength="450" transform="scale(.1)">updated</text><text x="915" y="150" fill="#010101" fill-opacity=".3" textLength="650" transform="scale(.1)">2026-07-15</text><text x="915" y="140" textLength="650" transform="scale(.1)">2026-07-15</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="20" class="updated-badge"><linearGradient id="b" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="a"><rect width="130" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#a)"><path class="updated-badge-left" d="M0 0h55v20H0z"/><path class="updated-badge-right" d="M55 0h75v20H55z"/><path fill="url(#b)" d="M0 0h130v20H0z"/></g><g fill="#fff" text-anchor="middle" font-size="110"><text x="285" y="150" fill="#010101" fill-opacity=".3" textLength="450" transform="scale(.1)">updated</text><text x="285" y="140" textLength="450" transform="scale(.1)">updated</text><text x="915" y="150" fill="#010101" fill-opacity=".3" textLength="650" transform="scale(.1)">2026-12-21</text><text x="915" y="140" textLength="650" transform="scale(.1)">2026-12-21</text></g></svg>
         </span></div>
 
 
@@ -315,11 +375,11 @@
             
                 <div class="post-gitinfo-left">
                     
-                        <div class="gitinfo-item commit"><a href="https://github.com/iKuriko/site-file/commit/47e27d41aa1d2218c9a320e9a4b2ce5b60ae446f" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" class="icon git-icon"><path d="M384 144c0-44.2-35.8-80-80-80s-80 35.8-80 80c0 36.4 24.3 67.1 57.5 76.8-.6 16.1-4.2 28.5-11 36.9-15.4 19.2-49.3 22.4-85.2 25.7-28.2 2.6-57.4 5.4-81.3 16.9v-144c32.5-10.2 56-40.5 56-76.3 0-44.2-35.8-80-80-80S0 35.8 0 80c0 35.8 23.5 66.1 56 76.3v199.3C23.5 365.9 0 396.2 0 432c0 44.2 35.8 80 80 80s80-35.8 80-80c0-34-21.2-63.1-51.2-74.6 3.1-5.2 7.8-9.8 14.9-13.4 16.2-8.2 40.4-10.4 66.1-12.8 42.2-3.9 90-8.4 118.2-43.4 14-17.4 21.1-39.8 21.6-67.9 31.6-10.8 54.4-40.7 54.4-75.9zM80 64c8.8 0 16 7.2 16 16s-7.2 16-16 16-16-7.2-16-16 7.2-16 16-16zm0 384c-8.8 0-16-7.2-16-16s7.2-16 16-16 16 7.2 16 16-7.2 16-16 16zm224-320c8.8 0 16 7.2 16 16s-7.2 16-16 16-16-7.2-16-16 7.2-16 16-16z"/></svg>47e27d4</a></div>
+                        <div class="gitinfo-item commit"><a href="https://github.com/iKuriko/site-file/commit/56774ad8c56937003a0fcab7b3ee478474dec790" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" class="icon git-icon"><path d="M384 144c0-44.2-35.8-80-80-80s-80 35.8-80 80c0 36.4 24.3 67.1 57.5 76.8-.6 16.1-4.2 28.5-11 36.9-15.4 19.2-49.3 22.4-85.2 25.7-28.2 2.6-57.4 5.4-81.3 16.9v-144c32.5-10.2 56-40.5 56-76.3 0-44.2-35.8-80-80-80S0 35.8 0 80c0 35.8 23.5 66.1 56 76.3v199.3C23.5 365.9 0 396.2 0 432c0 44.2 35.8 80 80 80s80-35.8 80-80c0-34-21.2-63.1-51.2-74.6 3.1-5.2 7.8-9.8 14.9-13.4 16.2-8.2 40.4-10.4 66.1-12.8 42.2-3.9 90-8.4 118.2-43.4 14-17.4 21.1-39.8 21.6-67.9 31.6-10.8 54.4-40.7 54.4-75.9zM80 64c8.8 0 16 7.2 16 16s-7.2 16-16 16-16-7.2-16-16 7.2-16 16-16zm0 384c-8.8 0-16-7.2-16-16s7.2-16 16-16 16 7.2 16 16-7.2 16-16 16zm224-320c8.8 0 16 7.2 16 16s-7.2 16-16 16-16-7.2-16-16 7.2-16 16-16z"/></svg>56774ad</a></div>
                     
                     
                         
-                            <div class="gitinfo-item commit-msg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 512" class="icon msg-icon"><path d="M20 424.229h20V279.771H20c-11.046 0-20-8.954-20-20V212c0-11.046 8.954-20 20-20h112c11.046 0 20 8.954 20 20v212.229h20c11.046 0 20 8.954 20 20V492c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20v-47.771c0-11.046 8.954-20 20-20zM96 0C56.235 0 24 32.235 24 72s32.235 72 72 72 72-32.235 72-72S135.764 0 96 0z"/></svg>building site Wed Jul 15 11:13:19     2026</div>
+                            <div class="gitinfo-item commit-msg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 512" class="icon msg-icon"><path d="M20 424.229h20V279.771H20c-11.046 0-20-8.954-20-20V212c0-11.046 8.954-20 20-20h112c11.046 0 20 8.954 20 20v212.229h20c11.046 0 20 8.954 20 20V492c0 11.046-8.954 20-20 20H20c-11.046 0-20-8.954-20-20v-47.771c0-11.046 8.954-20 20-20zM96 0C56.235 0 24 32.235 24 72s32.235 72 72 72 72-32.235 72-72S135.764 0 96 0z"/></svg>Rewrite DeepSeek deployment guide with env and verification</div>
                         
                     
                 </div>

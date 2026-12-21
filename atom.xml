@@ -4,7 +4,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
     <title type="text">iKuriko&#39;s Tech Blog</title>
     <subtitle type="html">分享Linux运维、网络架构与VPN实战中的思考与笔记</subtitle>
-    <updated>2026-12-21T09:36:24&#43;08:00</updated>
+    <updated>2026-12-21T09:44:32&#43;08:00</updated>
     <id>https://ikuriko.github.io/</id>
     <link rel="alternate" type="text/html" href="https://ikuriko.github.io/" />
     <link rel="self" type="application/atom&#43;xml" href="https://ikuriko.github.io/atom.xml" />
@@ -243,7 +243,7 @@
             <title type="text">DeepSeek 本地大模型部署</title>
             <link rel="alternate" type="text/html" href="https://ikuriko.github.io/posts/deepseek_model_deploy/" />
             <id>https://ikuriko.github.io/posts/deepseek_model_deploy/</id>
-            <updated>2026-07-15T11:13:19&#43;08:00</updated>
+            <updated>2026-12-21T09:44:30&#43;08:00</updated>
             <published>2026-04-10T16:57:02&#43;08:00</published>
             <author>
                     <name>ikuriko</name>
